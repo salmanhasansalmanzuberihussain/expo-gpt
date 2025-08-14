@@ -8,6 +8,7 @@ type Msg = { role: 'system' | 'user' | 'assistant'; content: string };
 export default function Chat() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Msg[]>([
+<<<<<<< HEAD
     { role: 'system', content: 'You are a helpful mobile assistant.' },
   ]);
   const [streaming, setStreaming] = useState(false);
@@ -47,10 +48,29 @@ export default function Chat() {
 
     try {
       const resp = await fetch(ENDPOINTS.chatStream, {
+=======
+    { role: 'system', content: 'You are a helpful mobile assistant.' }
+  ]);
+  const [busy, setBusy] = useState(false);
+  const listRef = useRef<FlatList<Msg>>(null);
+  useEffect(() => { listRef.current?.scrollToEnd({ animated: true }); }, [messages]);
+
+  const send = async () => {
+    const content = input.trim(); if (!content) return;
+    const userMsg: Msg = { role: 'user', content };
+    const payload = { messages: [...messages, userMsg] };
+
+    setMessages(prev => [...prev, userMsg, { role: 'assistant', content: '…' }]);
+    setInput(''); setBusy(true);
+
+    try {
+      const r = await fetch(ENDPOINTS.chatJson, {
+>>>>>>> 58490a6 (feat: initial expo-gpt (Expo + Router + Vercel API))
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+<<<<<<< HEAD
 
       const canStream =
         resp.ok && resp.body &&
@@ -80,6 +100,24 @@ export default function Chat() {
     } catch (e:any) {
       try { await runJson(); } catch (e2:any) { alert(`Request failed: ${e2?.message || e2}`); }
       finally { setStreaming(false); }
+=======
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error || 'Server error');
+      setMessages(prev => {
+        const copy = [...prev];
+        copy[copy.length - 1] = { role: 'assistant', content: data.text || '' };
+        return copy;
+      });
+    } catch (e:any) {
+      setMessages(prev => {
+        const copy = [...prev];
+        copy[copy.length - 1] = { role: 'assistant', content: `⚠️ ${e?.message || e}` };
+        return copy;
+      });
+    } finally {
+      setBusy(false);
+>>>>>>> 58490a6 (feat: initial expo-gpt (Expo + Router + Vercel API))
     }
   };
 
@@ -101,8 +139,13 @@ export default function Chat() {
           keyboardShouldPersistTaps="handled"
         />
         <View style={styles.composer}>
+<<<<<<< HEAD
           <TextInput value={input} onChangeText={setInput} placeholder="Ask something…" style={styles.input} multiline />
           <Button title={streaming ? 'Sending…' : 'Send'} onPress={send} disabled={streaming} />
+=======
+          <TextInput value={input} onChangeText={setInput} placeholder="Ask ChatGPT-5…" style={styles.input} multiline />
+          <Button title={busy ? 'Sending…' : 'Send'} onPress={send} disabled={busy} />
+>>>>>>> 58490a6 (feat: initial expo-gpt (Expo + Router + Vercel API))
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

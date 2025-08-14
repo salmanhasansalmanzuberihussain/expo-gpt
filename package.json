@@ -2,7 +2,15 @@
   "name": "expo-gpt",
   "version": "1.0.0",
   "main": "expo-router/entry",
+<<<<<<< HEAD
  "scripts": { "dev": "expo start", "web": "expo start --web", "vercel-build": "npx expo export --platform web" },
+=======
+  "scripts": {
+    "dev": "expo start",
+    "web": "expo start --web",
+    "vercel-build": "npx expo export --platform web"
+  },
+>>>>>>> 58490a6 (feat: initial expo-gpt (Expo + Router + Vercel API))
   "dependencies": {
     "@expo/metro-runtime": "~5.0.4",
     "expo": "~53.0.20",
